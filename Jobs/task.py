@@ -1,8 +1,10 @@
 from celery import shared_task
 from django.core.mail import send_mail
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from .models import Application
 
-
+# for sending welcome email to new users(candidate and recruiter)
 @shared_task
 def send_welcome_email(to_email):
     subject = 'Welcome to JobBoardAPI'
@@ -13,6 +15,7 @@ def send_welcome_email(to_email):
 
     return f'Email sent successfully!'
 
+# for sending confirmation email to candidates after applying for a job
 @shared_task
 def send_application_confirmation_email(user_email, job_title, company_name):
     subject = f"Application Received for {job_title}"
@@ -23,10 +26,28 @@ def send_application_confirmation_email(user_email, job_title, company_name):
         f"Best regards,\n"
         f"{company_name} Recruitment Team"
     )
-    send_mail (
+    send_mail(
         subject,
         message,
         settings.DEFAULT_FROM_EMAIL,
         [user_email],
         fail_silently=True,
     )
+
+# for scheduling weekly email to recruiters about number of applications received for their job postings
+@shared_task
+def send_recruiter_weekly_digest():
+    User = get_user_model()
+    recruiters = User.objects.filter(role=User.Role.RECRUITER)
+    for recruiter in recruiters:
+        applications = Application.objects.filter(job__posted_by=recruiter)
+        subject = "📊 Weekly Application Summary"
+        message = f"Hello {recruiter.first_name},\n\nYou have {applications.count()} applications for your jobs this week."
+        
+        send_mail(
+            subject,
+            message,
+            from_email=None, 
+            recipient_list=[recruiter.email],
+            fail_silently=False,
+        )
