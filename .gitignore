@@ -30,7 +30,6 @@ media/
 staticfiles/
 
 # IDE/editor files
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -40,5 +39,6 @@ staticfiles/
 Thumbs.db
 
 # Env variables
-.env
 *.env
+config.bat
+node_modules

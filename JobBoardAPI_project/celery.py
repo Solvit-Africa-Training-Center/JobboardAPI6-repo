@@ -14,7 +14,7 @@ app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
 app.conf.beat_schedule = {
     'Weekly-Recruiter-Email': {
         'task': 'Jobs.task.send_recruiter_weekly_digest',
-        'schedule': 60.0,  #  seconds
+        'schedule': crontab(minute=0, hour=9, day_of_week=1),  #  seconds
     },
 }
 
